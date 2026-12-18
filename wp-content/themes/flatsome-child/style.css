@@ -1260,16 +1260,31 @@ body.hpt-documents-modal-open {
 
 .hpt-product-documents-close {
     position: absolute;
-    top: 1px;
-    right: 4px;
-    min-height: 0;
+    top: 7px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
     margin: 0;
-    padding: 1px 5px;
-    border: 0;
-    background: transparent;
-    color: #47627b;
-    font-size: 22px;
+    padding: 0;
+    border: 1px solid #b8cad9;
+    border-radius: 50%;
+    background: #f1f6fa;
+    color: #25435e;
+    cursor: pointer;
+    font-size: 25px;
+    font-weight: 700;
     line-height: 1;
+}
+
+.hpt-product-documents-close:hover,
+.hpt-product-documents-close:focus-visible {
+    border-color: #0284c7;
+    background: #e1f2fb;
+    color: #075985;
 }
 
 .hpt-product-documents-topbar,
@@ -1304,6 +1319,7 @@ body.hpt-documents-modal-open {
     align-items: baseline;
     gap: 10px;
     min-width: 0;
+    flex-wrap: nowrap;
 }
 
 .hpt-product-documents-heading h2 {
@@ -1317,6 +1333,7 @@ body.hpt-documents-modal-open {
     margin: 0;
     color: #62748a;
     font-size: 14px;
+    white-space: nowrap;
 }
 
 .hpt-product-documents-hint {
