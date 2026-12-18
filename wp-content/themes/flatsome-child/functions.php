@@ -13,18 +13,26 @@ include_once 'paths/brand-frontend.php';
 include_once 'paths/product-category-admin-tools.php';
 
 /**
- * Add a content version to the child theme stylesheet so browsers and page
- * caches fetch the latest CSS after each file change.
+ * Add a content version to every CSS file loaded from the child theme so
+ * browsers and page caches fetch the latest asset after each file change.
  */
 function hpt_version_child_stylesheet($src, $handle) {
-    $stylesheet_path = get_stylesheet_directory() . '/style.css';
-    $stylesheet_url  = get_stylesheet_directory_uri() . '/style.css';
+    $theme_url  = trailingslashit(get_stylesheet_directory_uri());
+    $theme_path = wp_parse_url($theme_url, PHP_URL_PATH);
+    $src_path   = wp_parse_url((string) $src, PHP_URL_PATH);
 
-    if (!is_string($src) || strpos($src, $stylesheet_url) !== 0 || !is_file($stylesheet_path)) {
+    if (!is_string($src) || !is_string($theme_path) || !is_string($src_path) || strpos($src_path, $theme_path) !== 0) {
         return $src;
     }
 
-    return add_query_arg('v', (string) filemtime($stylesheet_path), $src);
+    $relative_path = ltrim(substr($src_path, strlen($theme_path)), '/');
+    $asset_path    = get_stylesheet_directory() . '/' . str_replace('/', DIRECTORY_SEPARATOR, $relative_path);
+
+    if (!is_file($asset_path)) {
+        return $src;
+    }
+
+    return add_query_arg('v', (string) filemtime($asset_path), $src);
 }
 add_filter('style_loader_src', 'hpt_version_child_stylesheet', 20, 2);
 

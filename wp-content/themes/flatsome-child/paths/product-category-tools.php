@@ -830,7 +830,7 @@ function hpt_product_cat_tools_admin_enqueue($hook_suffix) {
         'hpt-slimselect',
         $base_uri . '/slimselect.css',
         array(),
-        '3.6.1'
+        (string) filemtime(get_stylesheet_directory() . '/assets/vendor/slimselect/slimselect.css')
     );
 
     wp_add_inline_style(
