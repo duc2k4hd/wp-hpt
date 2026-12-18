@@ -12,6 +12,22 @@ include_once 'paths/brand-admin-tools.php';
 include_once 'paths/brand-frontend.php';
 include_once 'paths/product-category-admin-tools.php';
 
+/**
+ * Add a content version to the child theme stylesheet so browsers and page
+ * caches fetch the latest CSS after each file change.
+ */
+function hpt_version_child_stylesheet($src, $handle) {
+    $stylesheet_path = get_stylesheet_directory() . '/style.css';
+    $stylesheet_url  = get_stylesheet_directory_uri() . '/style.css';
+
+    if (!is_string($src) || strpos($src, $stylesheet_url) !== 0 || !is_file($stylesheet_path)) {
+        return $src;
+    }
+
+    return add_query_arg('v', (string) filemtime($stylesheet_path), $src);
+}
+add_filter('style_loader_src', 'hpt_version_child_stylesheet', 20, 2);
+
 function hpt_is_contact_settings_option_name($option_name) {
     $option_name = (string) $option_name;
 
