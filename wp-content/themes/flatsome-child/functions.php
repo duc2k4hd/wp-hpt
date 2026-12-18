@@ -32,9 +32,69 @@ function hpt_version_child_stylesheet($src, $handle) {
         return $src;
     }
 
+    $src = remove_query_arg('ver', $src);
+
     return add_query_arg('v', (string) filemtime($asset_path), $src);
 }
 add_filter('style_loader_src', 'hpt_version_child_stylesheet', 20, 2);
+
+/** Keep child-theme CSS as separate versioned files when LiteSpeed optimizes assets. */
+function hpt_exclude_child_stylesheet_from_optimizer($html, $handle, $href, $media) {
+    $theme_url = trailingslashit(get_stylesheet_directory_uri());
+
+    if (strpos((string) $href, $theme_url) === false) {
+        return $html;
+    }
+
+    return str_replace('<link ', '<link data-no-optimize="1" ', $html);
+}
+add_filter('style_loader_tag', 'hpt_exclude_child_stylesheet_from_optimizer', 20, 4);
+
+/** Also exclude child-theme CSS from LiteSpeed's configured CSS combine list. */
+function hpt_exclude_child_css_from_litespeed($excludes) {
+    $excludes = (array) $excludes;
+    $excludes[] = '/themes/flatsome-child/';
+
+    return array_values(array_unique($excludes));
+}
+add_filter('litespeed_optimize_css_excludes', 'hpt_exclude_child_css_from_litespeed', 20, 1);
+
+/** Purge the generated CSS/page cache once after a child-theme CSS change. */
+function hpt_maybe_purge_child_css_cache() {
+    static $checked = false;
+
+    if ($checked || !function_exists('get_option') || !function_exists('update_option')) {
+        return;
+    }
+
+    $checked = true;
+    $files = array(
+        get_stylesheet_directory() . '/style.css',
+        get_stylesheet_directory() . '/assets/css/tailwind.css',
+        get_stylesheet_directory() . '/assets/css/product-import-export-admin.css',
+        get_stylesheet_directory() . '/assets/vendor/slimselect/slimselect.css',
+    );
+    $mtimes = array();
+
+    foreach ($files as $file) {
+        if (is_file($file)) {
+            $mtimes[] = (string) filemtime($file);
+        }
+    }
+
+    $version = implode(':', $mtimes);
+    if ($version === '' || (string) get_option('hpt_child_css_version', '') === $version) {
+        return;
+    }
+
+    update_option('hpt_child_css_version', $version, false);
+
+    if (has_action('litespeed_purge_all')) {
+        do_action('litespeed_purge_all', 'HPT child-theme CSS changed');
+    }
+}
+add_action('admin_init', 'hpt_maybe_purge_child_css_cache', 5);
+add_action('wp_loaded', 'hpt_maybe_purge_child_css_cache', 5);
 
 function hpt_is_contact_settings_option_name($option_name) {
     $option_name = (string) $option_name;
