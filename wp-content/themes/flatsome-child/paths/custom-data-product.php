@@ -1425,9 +1425,25 @@ function haiphongtech_footer_contact_and_toc() {
 add_action('wp_footer', 'haiphongtech_footer_contact_and_toc', 99);
 
 /* =============================================
- * REDIRECT: product URL without trailing slash
- * Works even when the server/.htaccess redirect is bypassed by in-app browsers.
+ * REDIRECT: clean product URLs in one hop
+ * Removes tracking parameters and adds the trailing slash without loops.
  * ============================================= */
+function hpt_maybe_purge_product_route_cache() {
+    $version = '2026-12-18-product-route-2';
+
+    if (!function_exists('get_option') || (string) get_option('hpt_product_route_version', '') === $version) {
+        return;
+    }
+
+    update_option('hpt_product_route_version', $version, false);
+
+    if (has_action('litespeed_purge_all')) {
+        do_action('litespeed_purge_all', 'HPT product URL redirect rules changed');
+    }
+}
+add_action('admin_init', 'hpt_maybe_purge_product_route_cache', 1);
+add_action('wp_loaded', 'hpt_maybe_purge_product_route_cache', 1);
+
 add_action('template_redirect', function () {
     if (is_admin() || empty($_SERVER['REQUEST_URI'])) {
         return;
@@ -1442,24 +1458,41 @@ add_action('template_redirect', function () {
         $path = substr($path, strlen($home_path));
     }
 
-    if (!preg_match('#^/product/([^/]+)$#i', $path, $matches)) {
+    if (!preg_match('#^/product/([^/]+)/?$#i', $path, $matches)) {
         return;
     }
 
-    $slug    = sanitize_title(rawurldecode($matches[1]));
-    $product = $slug !== '' ? get_page_by_path($slug, OBJECT, 'product') : null;
+    $tracking_args = array(
+        'faclid',
+        'fbclid',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'utm_term',
+        'utm_content',
+        'gclid',
+        'dclid',
+        'msclkid',
+    );
+    $current_url = home_url($request_uri);
+    $clean_url   = remove_query_arg($tracking_args, $current_url);
+    $clean_parts = wp_parse_url($clean_url);
+    $slug        = sanitize_title(rawurldecode($matches[1]));
+    $product     = $slug !== '' ? get_page_by_path($slug, OBJECT, 'product') : null;
 
-    if (!$product instanceof WP_Post) {
-        return;
+    if ($product instanceof WP_Post) {
+        $target_url = trailingslashit(get_permalink($product->ID));
+        if (!empty($clean_parts['query'])) {
+            $target_url .= '?' . $clean_parts['query'];
+        }
+    } else {
+        $target_url = $clean_url;
     }
 
-    $target_url = trailingslashit(get_permalink($product->ID));
-    if (!empty($parts['query'])) {
-        $target_url .= '?' . $parts['query'];
+    if ($target_url !== $current_url) {
+        wp_safe_redirect($target_url, 301);
+        exit;
     }
-
-    wp_safe_redirect($target_url, 301);
-    exit;
 }, 1);
 
 /* =============================================
