@@ -299,7 +299,7 @@ add_action('woocommerce_after_add_to_cart_button', 'custom_buttons_after_add_to_
  * Chuẩn hóa danh sách tài liệu sản phẩm.
  *
  * Cơ sở dữ liệu chỉ lưu URL, phân cách bằng dấu phẩy, tối đa 3 link.
- * Tên Catalog / Manual / Datasheet được gán theo vị trí khi hiển thị.
+ * Tài liệu được hiển thị theo thứ tự lưu, không tự đoán loại tài liệu từ vị trí.
  *
  * @param mixed $value Giá trị từ ACF, post meta hoặc file import.
  * @return string[]
@@ -373,19 +373,18 @@ function custom_buttons_after_add_to_cart() {
                 </svg>
                 <span>Báo Giá</span>
             </a>';
-    // Một tài liệu: mở trực tiếp. Từ hai tài liệu: hiển thị popup chọn link.
+    // Một tài liệu: mở trực tiếp. Từ hai tài liệu: hiển thị trình xem tuần tự.
     if (!empty($document_links)) {
         $document_button_content = '<svg width="20" height="20" viewBox="0 0 20 20" fill="white" xmlns="http://www.w3.org/2000/svg" class="tw-text-white">
                     <path d="M9.99967 13.3333L5.83301 9.16658L6.99967 7.95825L9.16634 10.1249V3.33325H10.833V10.1249L12.9997 7.95825L14.1663 9.16658L9.99967 13.3333ZM4.99967 16.6666C4.54134 16.6666 4.14898 16.5034 3.82259 16.177C3.4962 15.8506 3.33301 15.4583 3.33301 14.9999V12.4999H4.99967V14.9999H14.9997V12.4999H16.6663V14.9999C16.6663 15.4583 16.5031 15.8506 16.1768 16.177C15.8504 16.5034 15.458 16.6666 14.9997 16.6666H4.99967Z" fill="#0284C7"/>
                 </svg>
-                <span class="tw-font-bold">Download tài liệu</span>';
+                <span class="tw-font-bold">' . (count($document_links) > 1 ? 'Xem ' . count($document_links) . ' tài liệu' : 'Xem tài liệu') . '</span>';
         $document_button_class = 'download-catalog tw-inline-flex tw-px-3 tw-py-1 tw-items-center tw-justify-center tw-gap-x-2 !tw-bg-white hover:!tw-bg-gray-100 !tw-border-[#0284C7] tw-transition-all tw-border-solid tw-border-[1px] tw-rounded-md';
 
         if (count($document_links) === 1) {
             echo '<a href="' . esc_url($document_links[0]) . '" target="_blank" rel="noopener noreferrer" class="' . esc_attr($document_button_class) . '">' . $document_button_content . '</a>';
         } else {
             $modal_id = 'hpt-product-documents-' . $product_id;
-            $labels   = array('Catalog', 'Manual', 'Datasheet');
 
             echo '<button type="button" class="' . esc_attr($document_button_class) . ' hpt-product-documents-open" data-modal-id="' . esc_attr($modal_id) . '" aria-haspopup="dialog" aria-controls="' . esc_attr($modal_id) . '">' . $document_button_content . '</button>';
             echo '<div id="' . esc_attr($modal_id) . '" class="hpt-product-documents-modal" role="dialog" aria-modal="true" aria-label="Tài liệu sản phẩm" hidden>';
@@ -393,9 +392,27 @@ function custom_buttons_after_add_to_cart() {
             echo '<div class="hpt-product-documents-dialog">';
             echo '<button type="button" class="hpt-product-documents-close" data-close-documents aria-label="Đóng">&times;</button>';
 
+            echo '<div class="hpt-product-documents-heading">';
+            echo '<div><h2>Tài liệu sản phẩm</h2><p>' . esc_html(count($document_links) . ' tài liệu') . '</p></div>';
+            echo '<span class="hpt-product-documents-hint">Chọn từng tài liệu để xem</span>';
+            echo '</div>';
+            echo '<div class="hpt-product-documents-viewer">';
+            echo '<div class="hpt-product-documents-toolbar">';
+            echo '<strong class="hpt-product-documents-current">Tài liệu 1 / ' . esc_html(count($document_links)) . '</strong>';
+            echo '<div class="hpt-product-documents-navigation">';
+            echo '<button type="button" class="hpt-product-documents-nav" data-document-prev aria-label="Tài liệu trước">&larr;</button>';
+            echo '<button type="button" class="hpt-product-documents-nav" data-document-next aria-label="Tài liệu tiếp theo">&rarr;</button>';
+            echo '</div></div>';
+            echo '<iframe class="hpt-product-documents-frame" title="Xem Tài liệu 1" loading="lazy" data-document-frame></iframe>';
+            echo '<div class="hpt-product-documents-viewer-footer"><a href="' . esc_url($document_links[0]) . '" class="hpt-product-documents-external" target="_blank" rel="noopener noreferrer" data-document-external>Mở tài liệu ở tab mới <span aria-hidden="true">&nearr;</span></a></div>';
+            echo '</div>';
+            echo '<nav class="hpt-product-documents-list" aria-label="Danh sách tài liệu">';
             foreach ($document_links as $index => $document_url) {
-                echo '<a class="hpt-product-document-link" href="' . esc_url($document_url) . '" target="_blank" rel="noopener noreferrer">' . esc_html($labels[$index]) . '</a>';
+                echo '<button type="button" class="hpt-product-document-link' . ($index === 0 ? ' is-active' : '') . '" data-document-index="' . esc_attr($index) . '" data-document-url="' . esc_url($document_url) . '" aria-current="' . ($index === 0 ? 'true' : 'false') . '">';
+                echo '<span class="hpt-product-document-number">' . esc_html($index + 1) . '</span><span>Tài liệu ' . esc_html($index + 1) . '</span><span class="hpt-product-document-arrow" aria-hidden="true">&rarr;</span>';
+                echo '</button>';
             }
+            echo '</nav>';
 
             echo '</div></div>';
         }
@@ -412,7 +429,38 @@ add_action('wp_footer', function () {
         function closeModal(modal) {
             if (!modal) return;
             modal.hidden = true;
+            var frame = modal.querySelector('[data-document-frame]');
+            if (frame) frame.removeAttribute('src');
             document.body.classList.remove('hpt-documents-modal-open');
+        }
+
+        function updateDocument(modal, index) {
+            var items = Array.prototype.slice.call(modal.querySelectorAll('[data-document-index]'));
+            var item = items[index];
+            if (!item) return;
+
+            var url = item.getAttribute('data-document-url');
+            var frame = modal.querySelector('[data-document-frame]');
+            var external = modal.querySelector('[data-document-external]');
+            var current = modal.querySelector('.hpt-product-documents-current');
+            var previous = modal.querySelector('[data-document-prev]');
+            var next = modal.querySelector('[data-document-next]');
+
+            if (frame && frame.getAttribute('src') !== url) {
+                frame.setAttribute('src', url);
+                frame.setAttribute('title', 'Xem Tài liệu ' + (index + 1));
+            }
+            if (external) external.setAttribute('href', url);
+            if (current) current.textContent = 'Tài liệu ' + (index + 1) + ' / ' + items.length;
+            if (previous) previous.disabled = index === 0;
+            if (next) next.disabled = index === items.length - 1;
+
+            items.forEach(function (documentItem, itemIndex) {
+                var active = itemIndex === index;
+                documentItem.classList.toggle('is-active', active);
+                documentItem.setAttribute('aria-current', active ? 'true' : 'false');
+            });
+            modal.setAttribute('data-active-document', index);
         }
 
         document.addEventListener('click', function (event) {
@@ -423,9 +471,24 @@ add_action('wp_footer', function () {
                     document.body.appendChild(modal);
                     modal.hidden = false;
                     document.body.classList.add('hpt-documents-modal-open');
-                    var firstLink = modal.querySelector('.hpt-product-document-link');
-                    if (firstLink) firstLink.focus();
+                    updateDocument(modal, 0);
+                    var closeButton = modal.querySelector('.hpt-product-documents-close');
+                    if (closeButton) closeButton.focus();
                 }
+                return;
+            }
+
+            var documentItem = event.target.closest('[data-document-index]');
+            if (documentItem) {
+                updateDocument(documentItem.closest('.hpt-product-documents-modal'), parseInt(documentItem.getAttribute('data-document-index'), 10));
+                return;
+            }
+
+            var navigationButton = event.target.closest('[data-document-prev], [data-document-next]');
+            if (navigationButton) {
+                var navigationModal = navigationButton.closest('.hpt-product-documents-modal');
+                var activeIndex = parseInt(navigationModal.getAttribute('data-active-document') || '0', 10);
+                updateDocument(navigationModal, activeIndex + (navigationButton.hasAttribute('data-document-next') ? 1 : -1));
                 return;
             }
 
@@ -437,6 +500,11 @@ add_action('wp_footer', function () {
             if (event.key === 'Escape') {
                 closeModal(document.querySelector('.hpt-product-documents-modal:not([hidden])'));
             }
+
+            var openModal = document.querySelector('.hpt-product-documents-modal:not([hidden])');
+            if (!openModal || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+            var activeIndex = parseInt(openModal.getAttribute('data-active-document') || '0', 10);
+            updateDocument(openModal, activeIndex + (event.key === 'ArrowRight' ? 1 : -1));
         });
     }());
     </script>
