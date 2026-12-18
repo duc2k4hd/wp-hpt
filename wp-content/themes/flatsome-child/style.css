@@ -1453,6 +1453,13 @@ body.hpt-documents-modal-open {
     text-align: left;
 }
 
+.hpt-product-document-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .hpt-product-document-link:hover,
 .hpt-product-document-link:focus-visible,
 .hpt-product-document-link.is-active {

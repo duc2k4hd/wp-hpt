@@ -421,6 +421,16 @@ function hpt_normalize_product_document_links($value) {
     return implode(',', hpt_parse_product_document_links($value));
 }
 
+/** Return a readable document filename without its extension. */
+function hpt_product_document_display_name($url, $index = 0) {
+    $path = (string) wp_parse_url((string) $url, PHP_URL_PATH);
+    $name = rawurldecode(wp_basename($path));
+    $name = preg_replace('/\.[^.]+$/', '', $name);
+    $name = trim((string) $name);
+
+    return $name !== '' ? $name : 'Tài liệu ' . ((int) $index + 1);
+}
+
 // Chuẩn hóa cả khi người dùng lưu trực tiếp field ACF trong trang sản phẩm.
 add_filter('acf/update_value/name=link_pdf_product', function ($value) {
     return hpt_normalize_product_document_links($value);
@@ -483,8 +493,10 @@ function custom_buttons_after_add_to_cart() {
             echo '</div>';
             echo '<nav class="hpt-product-documents-list" aria-label="Danh sách tài liệu">';
             foreach ($document_links as $index => $document_url) {
+                $document_name = hpt_product_document_display_name($document_url, $index);
+
                 echo '<button type="button" class="hpt-product-document-link' . ($index === 0 ? ' is-active' : '') . '" data-document-index="' . esc_attr($index) . '" data-document-url="' . esc_url($document_url) . '" aria-current="' . ($index === 0 ? 'true' : 'false') . '">';
-                echo '<span class="hpt-product-document-number">' . esc_html($index + 1) . '</span><span>Tài liệu ' . esc_html($index + 1) . '</span><span class="hpt-product-document-arrow" aria-hidden="true">&rarr;</span>';
+                echo '<span class="hpt-product-document-number">' . esc_html($index + 1) . '</span><span class="hpt-product-document-name" title="' . esc_attr($document_name) . '">' . esc_html($document_name) . '</span><span class="hpt-product-document-arrow" aria-hidden="true">&rarr;</span>';
                 echo '</button>';
             }
             echo '</nav>';
