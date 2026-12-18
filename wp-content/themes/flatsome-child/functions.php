@@ -392,19 +392,10 @@ function custom_buttons_after_add_to_cart() {
             echo '<div class="hpt-product-documents-dialog">';
             echo '<button type="button" class="hpt-product-documents-close" data-close-documents aria-label="Đóng">&times;</button>';
 
+            echo '<div class="hpt-product-documents-topbar">';
             echo '<div class="hpt-product-documents-heading">';
             echo '<div><h2>Tài liệu sản phẩm</h2><p>' . esc_html(count($document_links) . ' tài liệu') . '</p></div>';
             echo '<span class="hpt-product-documents-hint">Chọn từng tài liệu để xem</span>';
-            echo '</div>';
-            echo '<div class="hpt-product-documents-viewer">';
-            echo '<div class="hpt-product-documents-toolbar">';
-            echo '<strong class="hpt-product-documents-current">Tài liệu 1 / ' . esc_html(count($document_links)) . '</strong>';
-            echo '<div class="hpt-product-documents-navigation">';
-            echo '<button type="button" class="hpt-product-documents-nav" data-document-prev aria-label="Tài liệu trước">&larr;</button>';
-            echo '<button type="button" class="hpt-product-documents-nav" data-document-next aria-label="Tài liệu tiếp theo">&rarr;</button>';
-            echo '</div></div>';
-            echo '<iframe class="hpt-product-documents-frame" title="Xem Tài liệu 1" loading="lazy" data-document-frame></iframe>';
-            echo '<div class="hpt-product-documents-viewer-footer"><a href="' . esc_url($document_links[0]) . '" class="hpt-product-documents-external" target="_blank" rel="noopener noreferrer" data-document-external>Mở tài liệu ở tab mới <span aria-hidden="true">&nearr;</span></a></div>';
             echo '</div>';
             echo '<nav class="hpt-product-documents-list" aria-label="Danh sách tài liệu">';
             foreach ($document_links as $index => $document_url) {
@@ -413,7 +404,11 @@ function custom_buttons_after_add_to_cart() {
                 echo '</button>';
             }
             echo '</nav>';
-
+            echo '</div>';
+            echo '<div class="hpt-product-documents-viewer">';
+            echo '<iframe class="hpt-product-documents-frame" title="Xem Tài liệu 1" loading="lazy" data-document-frame></iframe>';
+            echo '<div class="hpt-product-documents-viewer-footer"><a href="' . esc_url($document_links[0]) . '" class="hpt-product-documents-external" target="_blank" rel="noopener noreferrer" data-document-external>Mở tài liệu ở tab mới <span aria-hidden="true">&nearr;</span></a></div>';
+            echo '</div>';
             echo '</div></div>';
         }
     }

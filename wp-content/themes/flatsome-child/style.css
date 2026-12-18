@@ -1272,6 +1272,7 @@ body.hpt-documents-modal-open {
     line-height: 1;
 }
 
+.hpt-product-documents-topbar,
 .hpt-product-documents-heading,
 .hpt-product-documents-toolbar,
 .hpt-product-documents-viewer-footer {
@@ -1281,12 +1282,21 @@ body.hpt-documents-modal-open {
     gap: 16px;
 }
 
-.hpt-product-documents-heading {
+.hpt-product-documents-topbar {
     order: 1;
+    display: flex;
     flex: 0 0 auto;
-    padding-right: 24px;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
     padding-bottom: 8px;
     border-bottom: 1px solid #e4ebf2;
+}
+
+.hpt-product-documents-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 14px;
 }
 
 .hpt-product-documents-heading h2 {
@@ -1392,11 +1402,11 @@ body.hpt-documents-modal-open {
 }
 
 .hpt-product-documents-list {
-    order: 2;
     display: flex;
+    flex: 0 0 auto;
     flex-wrap: wrap;
     gap: 7px;
-    margin-top: 10px;
+    margin: 0;
     overflow-x: auto;
     border-top: 0;
 }
@@ -1470,8 +1480,16 @@ body.hpt-documents-modal-open {
     }
 
     .hpt-product-documents-hint {
-        max-width: 130px;
-        text-align: right;
+        display: none;
+    }
+
+    .hpt-product-documents-topbar {
+        gap: 8px;
+        padding-bottom: 6px;
+    }
+
+    .hpt-product-documents-topbar .hpt-product-documents-list {
+        max-width: 62%;
     }
 
     .hpt-product-documents-viewer {
@@ -1480,7 +1498,6 @@ body.hpt-documents-modal-open {
 
     .hpt-product-documents-list {
         flex-wrap: nowrap;
-        margin-top: 8px;
         padding-bottom: 1px;
     }
 
