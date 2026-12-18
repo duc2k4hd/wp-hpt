@@ -1425,6 +1425,44 @@ function haiphongtech_footer_contact_and_toc() {
 add_action('wp_footer', 'haiphongtech_footer_contact_and_toc', 99);
 
 /* =============================================
+ * REDIRECT: product URL without trailing slash
+ * Works even when the server/.htaccess redirect is bypassed by in-app browsers.
+ * ============================================= */
+add_action('template_redirect', function () {
+    if (is_admin() || empty($_SERVER['REQUEST_URI'])) {
+        return;
+    }
+
+    $request_uri = wp_unslash((string) $_SERVER['REQUEST_URI']);
+    $parts       = wp_parse_url($request_uri);
+    $path        = isset($parts['path']) ? (string) $parts['path'] : '';
+    $home_path   = untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+
+    if ($home_path !== '' && strpos($path, $home_path) === 0) {
+        $path = substr($path, strlen($home_path));
+    }
+
+    if (!preg_match('#^/product/([^/]+)$#i', $path, $matches)) {
+        return;
+    }
+
+    $slug    = sanitize_title(rawurldecode($matches[1]));
+    $product = $slug !== '' ? get_page_by_path($slug, OBJECT, 'product') : null;
+
+    if (!$product instanceof WP_Post) {
+        return;
+    }
+
+    $target_url = trailingslashit(get_permalink($product->ID));
+    if (!empty($parts['query'])) {
+        $target_url .= '?' . $parts['query'];
+    }
+
+    wp_safe_redirect($target_url, 301);
+    exit;
+}, 1);
+
+/* =============================================
  * REDIRECT: lowercase product URLs
  * ============================================= */
 add_action('template_redirect', function () {
