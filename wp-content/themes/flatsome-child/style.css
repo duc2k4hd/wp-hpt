@@ -1468,16 +1468,38 @@ body.hpt-documents-modal-open {
     color: #075985;
 }
 
-.hpt-product-document-number {
+.hpt-product-document-pdf-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 19px;
-    height: 19px;
-    border: 1px solid #c8d8e6;
-    border-radius: 50%;
-    color: #21658c;
-    font-size: 10px;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 26px;
+}
+
+.hpt-product-document-pdf-icon svg {
+    display: block;
+    width: 22px;
+    height: 26px;
+}
+
+.hpt-product-document-pdf-icon path:first-child {
+    fill: #ef4444;
+    stroke: #c62828;
+    stroke-width: .8;
+}
+
+.hpt-product-document-pdf-icon path:nth-child(2) {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.2;
+}
+
+.hpt-product-document-pdf-icon text {
+    fill: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 5px;
+    font-weight: 700;
 }
 
 .hpt-product-document-arrow {
@@ -1538,10 +1560,6 @@ body.hpt-documents-modal-open {
         padding: 4px 6px;
     }
 
-    .hpt-product-document-number {
-        width: 18px;
-        height: 18px;
-    }
 }
 
 /* Đăng nhập */

@@ -496,7 +496,7 @@ function custom_buttons_after_add_to_cart() {
                 $document_name = hpt_product_document_display_name($document_url, $index);
 
                 echo '<button type="button" class="hpt-product-document-link' . ($index === 0 ? ' is-active' : '') . '" data-document-index="' . esc_attr($index) . '" data-document-url="' . esc_url($document_url) . '" aria-current="' . ($index === 0 ? 'true' : 'false') . '">';
-                echo '<span class="hpt-product-document-number">' . esc_html($index + 1) . '</span><span class="hpt-product-document-name" title="' . esc_attr($document_name) . '">' . esc_html($document_name) . '</span><span class="hpt-product-document-arrow" aria-hidden="true">&rarr;</span>';
+                echo '<span class="hpt-product-document-pdf-icon" aria-hidden="true"><svg viewBox="0 0 24 28" focusable="false"><path d="M4 1h11l5 5v21H4V1Z"/><path d="M15 1v6h5"/><text x="6" y="19">PDF</text></svg></span><span class="hpt-product-document-name" title="' . esc_attr($document_name) . '">' . esc_html($document_name) . '</span><span class="hpt-product-document-arrow" aria-hidden="true">&rarr;</span>';
                 echo '</button>';
             }
             echo '</nav>';
