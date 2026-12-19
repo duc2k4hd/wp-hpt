@@ -1429,7 +1429,7 @@ add_action('wp_footer', 'haiphongtech_footer_contact_and_toc', 99);
  * Removes tracking parameters and adds the trailing slash without loops.
  * ============================================= */
 function hpt_maybe_purge_product_route_cache() {
-    $version = '2026-12-18-product-route-2';
+    $version = '2026-12-18-product-route-3';
 
     if (!function_exists('get_option') || (string) get_option('hpt_product_route_version', '') === $version) {
         return;
@@ -1462,31 +1462,38 @@ add_action('template_redirect', function () {
         return;
     }
 
-    $tracking_args = array(
-        'faclid',
-        'fbclid',
-        'utm_source',
-        'utm_medium',
-        'utm_campaign',
-        'utm_term',
-        'utm_content',
-        'gclid',
-        'dclid',
-        'msclkid',
-    );
-    $current_url = home_url($request_uri);
-    $clean_url   = remove_query_arg($tracking_args, $current_url);
-    $clean_parts = wp_parse_url($clean_url);
-    $slug        = sanitize_title(rawurldecode($matches[1]));
-    $product     = $slug !== '' ? get_page_by_path($slug, OBJECT, 'product') : null;
-
-    if ($product instanceof WP_Post) {
-        $target_url = trailingslashit(get_permalink($product->ID));
-        if (!empty($clean_parts['query'])) {
-            $target_url .= '?' . $clean_parts['query'];
+    // Lọc bỏ tham số tracking/marketing, giữ lại query chức năng (add-to-cart, ...).
+    $query = isset($parts['query']) ? (string) $parts['query'] : '';
+    $kept  = array();
+    if ($query !== '') {
+        parse_str($query, $args);
+        foreach ($args as $key => $value) {
+            if (preg_match('/^(utm_[a-z0-9_]+|fbclid|faclid|gclid|dclid|msclkid|wbraid|gbraid|_ga|_gl)$/i', (string) $key)) {
+                continue;
+            }
+            $kept[$key] = $value;
         }
+    }
+    $clean_query = $kept ? http_build_query($kept) : '';
+
+    $slug    = sanitize_title(rawurldecode($matches[1]));
+    $product = $slug !== '' ? get_page_by_path($slug, OBJECT, 'product') : null;
+
+    // Đích luôn có dấu / để chỉ redirect đúng 1 lần (không để redirect_canonical chạy thêm).
+    if ($product instanceof WP_Post) {
+        $target_path = trailingslashit((string) wp_parse_url(get_permalink($product->ID), PHP_URL_PATH));
     } else {
-        $target_url = $clean_url;
+        $target_path = trailingslashit($path);
+    }
+
+    $target_url = home_url($target_path);
+    if ($clean_query !== '') {
+        $target_url .= '?' . $clean_query;
+    }
+
+    $current_url = home_url($path);
+    if ($query !== '') {
+        $current_url .= '?' . $query;
     }
 
     if ($target_url !== $current_url) {

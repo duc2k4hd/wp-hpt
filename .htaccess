@@ -1,3 +1,24 @@
+# =========================================================
+# HPT: CHUAN HOA URL SAN PHAM - 1 HOP, KHONG LOOP
+# - /product/<slug> (thieu dau /) -> /product/<slug>/
+# - Neu co tracking (fbclid/faclid/utm...): bo sach query cung luc
+# - Giu nguyen query chuc nang (add-to-cart...)
+# =========================================================
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Co tracking + khong phai add-to-cart: them dau / va bo toan bo query trong 1 lan redirect
+RewriteCond %{QUERY_STRING} (^|&)(fbclid|faclid|gclid|dclid|msclkid|wbraid|gbraid|utm_[a-z0-9_]+|_ga|_gl)= [NC]
+RewriteCond %{QUERY_STRING} !(^|&)add-to-cart= [NC]
+RewriteRule ^product/([^/]+)/?$ /product/$1/? [R=301,L,E=Cache-Control:no-cache]
+
+# Khong co tracking + thieu dau /: them dau /, giu nguyen query chuc nang
+# (add-to-cart de WordPress xu ly 1 hop, khong chen them redirect o day)
+RewriteCond %{QUERY_STRING} !(^|&)(fbclid|faclid|gclid|dclid|msclkid|wbraid|gbraid|utm_[a-z0-9_]+|_ga|_gl)= [NC]
+RewriteCond %{QUERY_STRING} !(^|&)add-to-cart= [NC]
+RewriteRule ^product/([^/]+)$ /product/$1/ [R=301,L,E=Cache-Control:no-cache]
+</IfModule>
+
 # BEGIN LSCACHE
 ## LITESPEED WP CACHE PLUGIN - Do not edit the contents of this block! ##
 <IfModule mod_rewrite.c>
